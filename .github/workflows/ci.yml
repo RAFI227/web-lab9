@@ -1,0 +1,77 @@
+name: PHP Docker CI
+
+on:
+  push:
+    branches:
+      - main
+
+env:
+  APP_ENV: test
+  ES_HOST: elasticsearch
+  ES_PORT: 9200
+
+jobs:
+
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clone repo
+        uses: actions/checkout@v3
+
+      - name: Show environment
+        run: |
+          echo "APP_ENV=${{ env.APP_ENV }}"
+          echo "ES_HOST=${{ env.ES_HOST }}"
+          echo "ES_PORT=${{ env.ES_PORT }}"
+
+      - name: Start docker
+        run: docker compose up -d --build
+
+      - name: Wait for services
+        run: sleep 15
+
+      - name: Check containers
+        run: docker ps
+
+      - name: Install dependencies
+        run: docker compose exec -T php composer install
+
+      - name: Show logs on error
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop containers
+        if: always()
+        run: docker compose down
+
+  test:
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Clone repo
+        uses: actions/checkout@v3
+
+      - name: Start docker
+        run: docker compose up -d --build
+
+      - name: Wait for services
+        run: sleep 15
+
+      - name: Check containers
+        run: docker ps
+
+      - name: Install dependencies
+        run: docker compose exec -T php composer install
+
+      - name: Run tests
+        run: docker compose exec -T php vendor/bin/phpunit tests
+
+      - name: Show logs on error
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop containers
+        if: always()
+        run: docker compose down
