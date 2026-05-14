@@ -53,8 +53,7 @@ class BookValidatorTest extends TestCase {
         $this->assertGreaterThanOrEqual(2, count($errors));
     }
 
-    // Сломанный тест — для демонстрации падения pipeline (закомментирован)
-    // public function testBrokenExample(): void {
-    //     $this->assertEquals(2, 1 + 2); // ❌ намеренная ошибка
-    // }
+    public function testBrokenExample(): void {
+        $this->assertEquals(2, 1 + 2);
+    }
 }
